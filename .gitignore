@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Estado local: base de datos HSQLDB e IDE ###
+data/
+.vs/
