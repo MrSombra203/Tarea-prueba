@@ -1,7 +1,8 @@
-# Servicio estable: apunta a los pods que Argo Rollouts considera "estables".
-# Durante un despliegue canary sin trafficRouting (sin malla como Istio),
-# Argo Rollouts actualiza este selector para incluir también los pods canary,
-# repartiendo el tráfico por proporción de pods (canary 25% = 1 de 4 pods).
+# Servicio por el que entra todo el trafico de usuarios. Durante un
+# despliegue canary sin trafficRouting (sin malla como Istio), Argo
+# Rollouts ajusta este selector para incluir tanto los pods estables como
+# los canary, repartiendo el trafico por proporcion de pods
+# (canary 25% = 1 de 4 pods atiende la nueva version).
 apiVersion: v1
 kind: Service
 metadata:

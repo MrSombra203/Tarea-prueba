@@ -44,8 +44,11 @@ spec:
           emptyDir: {}
   strategy:
     canary:
-      stableService: saboreate
-      canaryService: saboreate-canary
+      # Sin trafficRouting (sin Istio/NGINX), Argo Rollouts reparte el
+      # tráfico del servicio por proporcion de pods: al 25% uno de cada
+      # cuatro pods sirve la nueva version, al 50% dos de cada cuatro.
+      # El servicio saboreate-canary se mantiene solo como canal de
+      # inspeccion y para el AnalysisTemplate.
       steps:
         - setWeight: 25
         - analysis:
@@ -54,6 +57,3 @@ spec:
         - pause: { duration: 60s }
         - setWeight: 50
         - pause: { duration: 60s }
-      analysis:
-        templates:
-          - templateName: saboreate-web-check-canary

@@ -1,6 +1,7 @@
-# Servicio exclusivo de los pods canary. Lo usa el AnalysisTemplate para
-# comprobar la salud de la nueva versión antes de continuar el despliegue,
-# y permite inspeccionar la versión nueva con un port-forward independiente.
+# Servicio exclusivo de inspeccion de la version canary y endpoint del
+# AnalysisTemplate. Ojo: durante el canary el servicio estable "saboreate"
+# mezcla pods estables y canary por proporcion; este servicio sirve para
+# observar y comprobar la salud de la nueva version de forma aislada.
 apiVersion: v1
 kind: Service
 metadata:

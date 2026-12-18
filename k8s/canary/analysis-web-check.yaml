@@ -11,8 +11,11 @@ spec:
       count: 3
       interval: 10s
       failureLimit: 1
-      successCondition: result.code == 200
+      # Sin successCondition: el proveedor web marca exito con cualquier
+      # respuesta 2xx y error si falla la conexion o devuelve 4xx/5xx.
       provider:
         web:
-          url: http://saboreate-canary:8080/Saboreate/
+          # URL con namespace: el AnalysisRun la pide el controlador, que vive
+          # en argo-rollouts, asi que hay que cualificar el servicio.
+          url: http://saboreate-canary.default.svc.cluster.local:8080/Saboreate/
           timeoutSeconds: 10

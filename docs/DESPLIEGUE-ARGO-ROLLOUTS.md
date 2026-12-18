@@ -54,10 +54,12 @@ kubectl argo rollouts get rollout saboreate --watch
 
 Progreso del rollout canary:
 
-1. `setWeight: 25` — 1 de 4 pods ejecuta la nueva versión; el servicio
-   estable `saboreate` reparte el tráfico por proporción de pods.
+1. `setWeight: 25` — 1 de 4 pods ejecuta la nueva versión y el servicio
+   `saboreate` reparte el tráfico por proporción de pods.
 2. `analysis` — el AnalysisTemplate hace peticiones HTTP al servicio
-   `saboreate-canary`; si alguna no devuelve 200, el rollout se aborta.
+   `saboreate-canary` (URL cualificada con el namespace, porque la pide
+   el controlador, que vive en `argo-rollouts`); si no responde 2xx, el
+   rollout se aborta y vuelve a la versión estable.
 3. `pause: 60s` — ventana de observación al 25%.
 4. `setWeight: 50` + pausa — 2 de 4 pods con la nueva versión.
 5. Promoción al 100% y retirada de la versión anterior.
@@ -85,7 +87,8 @@ Progreso del rollout blue-green:
 1. La nueva versión (verde) se despliega completa junto a la activa (azul);
    los usuarios siguen entrando por el servicio `saboreate`.
 2. `prePromotionAnalysis` comprueba la salud de la verde a través del
-   servicio `saboreate-preview`.
+   servicio `saboreate-preview` (URL cualificada con el namespace, porque
+   la pide el controlador desde `argo-rollouts`).
 3. `autoPromotionEnabled: false` — el rollout queda en pausa esperando
    promoción manual.
 4. Al promover, el selector del servicio activo pasa de la azul a la verde;
