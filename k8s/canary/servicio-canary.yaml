@@ -1,0 +1,16 @@
+# Servicio exclusivo de los pods canary. Lo usa el AnalysisTemplate para
+# comprobar la salud de la nueva versión antes de continuar el despliegue,
+# y permite inspeccionar la versión nueva con un port-forward independiente.
+apiVersion: v1
+kind: Service
+metadata:
+  name: saboreate-canary
+  labels:
+    app: saboreate
+spec:
+  selector:
+    app: saboreate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

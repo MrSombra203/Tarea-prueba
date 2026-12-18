@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+.vs
+.vscode
+.xava
+data
+target
+docs
+*.iml

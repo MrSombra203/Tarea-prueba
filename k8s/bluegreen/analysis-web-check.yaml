@@ -1,0 +1,17 @@
+# Comprobación de salud de la versión en vista previa (verde) antes de
+# promocionarla. Si falla, el rollout se queda en la versión azul.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: saboreate-web-check-preview
+spec:
+  metrics:
+    - name: web-check
+      count: 3
+      interval: 10s
+      failureLimit: 1
+      successCondition: result.code == 200
+      provider:
+        web:
+          url: http://saboreate-preview:8080/Saboreate/
+          timeoutSeconds: 10

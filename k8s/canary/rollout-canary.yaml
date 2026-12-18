@@ -1,0 +1,59 @@
+# Despliegue CANARY con Argo Rollouts.
+# Flujo: 25% canary -> análisis de salud -> 50% canary -> 100% (promoción).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: saboreate
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: saboreate
+  template:
+    metadata:
+      labels:
+        app: saboreate
+    spec:
+      containers:
+        - name: saboreate
+          # Cambia la etiqueta en cada release para disparar el rollout
+          image: saboreate:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /Saboreate/
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /Saboreate/
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          volumeMounts:
+            - name: datos-hsqldb
+              mountPath: /app/data
+      volumes:
+        - name: datos-hsqldb
+          emptyDir: {}
+  strategy:
+    canary:
+      stableService: saboreate
+      canaryService: saboreate-canary
+      steps:
+        - setWeight: 25
+        - analysis:
+            templates:
+              - templateName: saboreate-web-check-canary
+        - pause: { duration: 60s }
+        - setWeight: 50
+        - pause: { duration: 60s }
+      analysis:
+        templates:
+          - templateName: saboreate-web-check-canary

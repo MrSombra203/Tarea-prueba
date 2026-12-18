@@ -1,0 +1,17 @@
+# Servicio estable: apunta a los pods que Argo Rollouts considera "estables".
+# Durante un despliegue canary sin trafficRouting (sin malla como Istio),
+# Argo Rollouts actualiza este selector para incluir también los pods canary,
+# repartiendo el tráfico por proporción de pods (canary 25% = 1 de 4 pods).
+apiVersion: v1
+kind: Service
+metadata:
+  name: saboreate
+  labels:
+    app: saboreate
+spec:
+  selector:
+    app: saboreate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

@@ -1,0 +1,18 @@
+# Comprobación de salud de los pods canary durante el despliegue.
+# Si alguna petición no devuelve HTTP 200, el análisis falla y el rollout
+# se aborta automáticamente (vuelve a la versión estable).
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: saboreate-web-check-canary
+spec:
+  metrics:
+    - name: web-check
+      count: 3
+      interval: 10s
+      failureLimit: 1
+      successCondition: result.code == 200
+      provider:
+        web:
+          url: http://saboreate-canary:8080/Saboreate/
+          timeoutSeconds: 10

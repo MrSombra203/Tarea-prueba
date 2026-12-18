@@ -1,0 +1,15 @@
+# Servicio activo (el que ven los usuarios). Argo Rollouts mueve este
+# selector de la versión azul a la verde en el momento de la promoción.
+apiVersion: v1
+kind: Service
+metadata:
+  name: saboreate
+  labels:
+    app: saboreate
+spec:
+  selector:
+    app: saboreate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

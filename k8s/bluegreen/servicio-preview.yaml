@@ -1,0 +1,15 @@
+# Servicio de vista previa: apunta a la nueva versión (verde) mientras
+# la activa (azul) sigue atendiendo el tráfico.
+apiVersion: v1
+kind: Service
+metadata:
+  name: saboreate-preview
+  labels:
+    app: saboreate
+spec:
+  selector:
+    app: saboreate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

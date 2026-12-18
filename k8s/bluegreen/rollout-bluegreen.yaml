@@ -1,0 +1,57 @@
+# Despliegue BLUE-GREEN con Argo Rollouts.
+# Flujo: se levanta la versión verde junto a la azul -> análisis de la
+# vista previa -> pausa manual -> al promover, el servicio activo cambia
+# de selector de azul a verde; la azul se escala a cero tras 60s.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: saboreate
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: saboreate
+  template:
+    metadata:
+      labels:
+        app: saboreate
+    spec:
+      containers:
+        - name: saboreate
+          # Cambia la etiqueta en cada release para disparar el rollout
+          image: saboreate:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /Saboreate/
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /Saboreate/
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          volumeMounts:
+            - name: datos-hsqldb
+              mountPath: /app/data
+      volumes:
+        - name: datos-hsqldb
+          emptyDir: {}
+  strategy:
+    blueGreen:
+      activeService: saboreate
+      previewService: saboreate-preview
+      # La promoción es manual: kubectl argo rollouts promote saboreate
+      autoPromotionEnabled: false
+      # La versión azul anterior se mantiene 60s antes de escalarse a cero
+      scaleDownDelaySeconds: 60
+      prePromotionAnalysis:
+        templates:
+          - templateName: saboreate-web-check-preview
